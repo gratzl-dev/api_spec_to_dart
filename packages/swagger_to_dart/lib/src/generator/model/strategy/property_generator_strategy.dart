@@ -8,7 +8,7 @@ class PropertyGeneratorStrategy extends GeneratorStrategy {
   Parameter build(
     MapEntry<String, OpenApiSchema> property, {
     required String className,
-    bool required = true,
+    required bool required,
     Map<String, String> overrideTypes = const {},
   }) {
     final name = Renaming.instance.renameProperty(property.key);
@@ -20,6 +20,7 @@ class PropertyGeneratorStrategy extends GeneratorStrategy {
       property.value,
       className: className,
       overrideTypes: overrideTypes,
+      required: required
     );
 
     return Parameter(

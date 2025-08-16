@@ -4,12 +4,11 @@ import 'package:swagger_to_dart/swagger_to_dart.dart';
 class OpenApiSchemaDartTypeConverter extends GeneratorStrategy {
   const OpenApiSchemaDartTypeConverter(super.context);
 
-  String get(
-    OpenApiSchema schema, {
-    required String className,
-    OpenApiSchema? parent,
-    Map<String, String> overrideTypes = const {},
-  }) {
+  String get(OpenApiSchema schema,
+      {required String className,
+      OpenApiSchema? parent,
+      Map<String, String> overrideTypes = const {},
+      bool required = false}) {
     final dartType = switch (schema) {
       OpenApiSchemaType schema => getType(
           schema,
@@ -28,22 +27,22 @@ class OpenApiSchemaDartTypeConverter extends GeneratorStrategy {
 
     final finalType = override?.key ?? dartType;
 
-    if (_isNullable(schema)) {
+    if (_isNullable(schema, required)) {
       return _makeNullable(finalType);
     }
 
     return finalType;
   }
 
-  bool _isNullable(OpenApiSchema schema) {
+  bool _isNullable(OpenApiSchema schema, bool required) {
     return switch (schema) {
-      OpenApiSchemaType schema => schema.nullable == true,
-      OpenApiSchemaRef schema => schema.nullable == true,
+      OpenApiSchemaType schema => schema.nullable != false,
+      OpenApiSchemaRef schema => schema.nullable != false,
       OpenApiSchemaAnyOf schema =>
-        schema.nullable == true || _hasNullInAnyOf(schema.anyOf),
+        schema.nullable != false || _hasNullInAnyOf(schema.anyOf),
       OpenApiSchemaOneOf schema =>
-        schema.nullable == true || _hasNullInOneOf(schema.oneOf),
-    };
+        schema.nullable != false || _hasNullInOneOf(schema.oneOf),
+    } && !required;
   }
 
   bool _hasNullInAnyOf(List<OpenApiSchema> schemas) {

@@ -18,6 +18,8 @@ class RegularModelGeneratorStrategy
     final className = Renaming.instance.renameClass(effectiveTitle);
     final filename = Renaming.instance.renameFile(className);
 
+    final required = model.value.required_ ?? [];
+
     if (supportGenerics && isGeneric && title != null) {
       final genericClass = _genericClass(title, model);
       if (genericClass != null) return genericClass;
@@ -81,6 +83,7 @@ class RegularModelGeneratorStrategy
                         return context.extension.propertyGenerator.build(
                           entry,
                           className: className,
+                          required: required.contains(entry.key)
                         );
                       }),
                     ]),
@@ -121,6 +124,7 @@ class RegularModelGeneratorStrategy
     final filename = Renaming.instance.renameFile(className);
 
     final properties = model.value.properties ?? {};
+    final required = model.value.required_ ?? [];
 
     return Library((b) => b
       ..name = filename
@@ -185,6 +189,7 @@ class RegularModelGeneratorStrategy
                       entry,
                       className: className,
                       overrideTypes: {genericType: genericClass},
+                      required: required.contains(model.key)
                     );
                   }),
                 ]),
